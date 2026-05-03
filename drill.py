@@ -13,7 +13,17 @@ def load_glove(filepath):
 
     Returns a dict mapping each word to a numpy array of shape (50,).
     """
-    pass
+    embeddings = {}
+    try:
+        with open(filepath, 'r', encoding='utf-8') as f:
+            for line in f:
+                values = line.split()
+                word = values[0]
+                vector = np.asarray(values[1:], dtype='float32')
+                embeddings[word] = vector
+    except FileNotFoundError:
+        return {}
+    return embeddings
 
 
 def cosine_similarity(vec1, vec2):
@@ -21,7 +31,14 @@ def cosine_similarity(vec1, vec2):
 
     Returns a float in [-1, 1]. If either vector has zero norm, return 0.0.
     """
-    pass
+    norm_a = np.linalg.norm(vec1)
+    norm_b = np.linalg.norm(vec2)
+    
+    if norm_a == 0 or norm_b == 0:
+        return 0.0
+    
+    dot_product = np.dot(vec1, vec2)
+    return dot_product / (norm_a * norm_b)
 
 
 def nearest_neighbors(word, embeddings, n=5):
@@ -30,7 +47,23 @@ def nearest_neighbors(word, embeddings, n=5):
     Returns a list of (word, score) tuples sorted by similarity descending,
     excluding the query word itself.
     """
-    pass
+    if word not in embeddings:
+        return []
+    
+    query_vec = embeddings[word]
+    scores = []
+    
+    for other_word, other_vec in embeddings.items():
+        if other_word == word:
+            continue
+            
+        sim = cosine_similarity(query_vec, other_vec)
+        scores.append((other_word, sim))
+    
+    # Sort by similarity score descending
+    scores.sort(key=lambda x: x[1], reverse=True)
+    
+    return scores[:n]
 
 
 if __name__ == "__main__":
